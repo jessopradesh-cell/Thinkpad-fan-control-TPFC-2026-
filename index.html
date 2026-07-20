@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ThinkPad Fan Control</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container" id="appContainer">
+        <!-- Custom Title Bar -->
+        <header class="title-bar" id="titleBar">
+            <div class="app-logo">
+                <span class="logo-red"></span>
+                <span class="logo-text">THINKPAD <span class="logo-sub">FAN CONTROL</span></span>
+            </div>
+            <div class="window-controls">
+                <button class="win-btn" id="btnMinimize" title="Minimize">
+                    <svg width="12" height="12" viewBox="0 0 12 12"><rect x="1" y="5" width="10" height="2" fill="currentColor"/></svg>
+                </button>
+                <button class="win-btn win-close" id="btnClose" title="Hide to Tray">
+                    <svg width="12" height="12" viewBox="0 0 12 12"><path d="M2,2 L10,10 M10,2 L2,10" stroke="currentColor" stroke-width="2" fill="none"/></svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Content Grid -->
+        <main class="dashboard-grid">
+            
+            <!-- Left Panel: Gauges & Settings -->
+            <section class="panel-gauges">
+                <!-- Temperature Gauge -->
+                <div class="gauge-card card-glowing" id="tempGaugeCard">
+                    <h3 class="card-title">CPU TEMPERATURE</h3>
+                    <div class="gauge-wrapper">
+                        <svg class="progress-ring" width="150" height="150">
+                            <circle class="progress-ring-bg" cx="75" cy="75" r="65" />
+                            <circle class="progress-ring-bar" id="tempRingBar" cx="75" cy="75" r="65" />
+                        </svg>
+                        <div class="gauge-value-container">
+                            <span class="gauge-value" id="lblCpuTemp">--</span>
+                            <span class="gauge-unit">°C</span>
+                        </div>
+                    </div>
+                    <div class="gauge-footer" id="lblTempStatus">Monitoring sensors...</div>
+                </div>
+
+                <!-- Fan RPM Gauge -->
+                <div class="gauge-card card-glowing" id="rpmGaugeCard">
+                    <h3 class="card-title">FAN SPEED</h3>
+                    <div class="gauge-wrapper">
+                        <svg class="progress-ring" width="150" height="150">
+                            <circle class="progress-ring-bg" cx="75" cy="75" r="65" />
+                            <circle class="progress-ring-bar" id="rpmRingBar" cx="75" cy="75" r="65" />
+                        </svg>
+                        <div class="gauge-value-container">
+                            <span class="gauge-value" id="lblFanRpm">--</span>
+                            <span class="gauge-unit">RPM</span>
+                        </div>
+                    </div>
+                    <div class="gauge-footer" id="lblRpmStatus">Reading EC status...</div>
+                </div>
+            </section>
+
+            <!-- Right Panel: Controls & Curves -->
+            <section class="panel-controls">
+                
+                <!-- Fan Control Mode Selectors -->
+                <div class="control-card card-glowing" id="controlsCard">
+                    <h3 class="card-title">CONTROL MODE</h3>
+                    
+                    <div class="mode-options">
+                        <!-- Auto / BIOS Mode -->
+                        <button class="mode-btn active" id="btnModeAuto">
+                            <div class="mode-icon auto-icon"></div>
+                            <div class="mode-details">
+                                <span class="mode-name">Intelligent Cooling</span>
+                                <span class="mode-desc">Managed automatically by BIOS</span>
+                            </div>
+                        </button>
+
+                        <!-- Manual Slider Mode -->
+                        <div class="manual-control-container">
+                            <button class="mode-btn" id="btnModeManual">
+                                <div class="mode-icon manual-icon"></div>
+                                <div class="mode-details">
+                                    <span class="mode-name">Manual Override</span>
+                                    <span class="mode-desc">Set custom fan level speed</span>
+                                </div>
+                            </button>
+                            
+                            <div class="slider-wrapper disabled" id="sliderWrapper">
+                                <div class="slider-labels">
+                                    <span>Quiet (L1)</span>
+                                    <span>Max (L7)</span>
+                                </div>
+                                <input type="range" id="rngFanLevel" min="1" max="7" value="3" step="1">
+                                <div class="slider-value-display">
+                                    Selected Level: <span class="slider-val" id="lblSelectedLevel">3</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Smart Custom Curve Mode -->
+                        <div class="curve-control-container">
+                            <button class="mode-btn" id="btnModeCurve">
+                                <div class="mode-icon curve-icon"></div>
+                                <div class="mode-details">
+                                    <span class="mode-name">Custom Smart Curve</span>
+                                    <span class="mode-desc">Dynamic mapping of levels to temperature</span>
+                                </div>
+                            </button>
+                            
+                            <div class="curve-editor-wrapper disabled" id="curveEditorWrapper">
+                                <div class="curve-info">Click and drag nodes to adjust levels:</div>
+                                <canvas id="curveCanvas" width="410" height="120"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Full / Disengaged Mode -->
+                        <button class="mode-btn mode-btn-danger" id="btnModeFull">
+                            <div class="mode-icon danger-icon"></div>
+                            <div class="mode-details">
+                                <span class="mode-name">Disengaged / Max Power</span>
+                                <span class="mode-desc">Forces maximum fan RPM output</span>
+                            </div>
+                        </button>
+                    </div>
+
+                    <!-- App Settings Bar -->
+                    <div class="settings-divider"></div>
+                    <div class="settings-bar">
+                        <span class="settings-label">Start app on system boot</span>
+                        <label class="switch">
+                            <input type="checkbox" id="chkAutostart">
+                            <span class="slider round"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- History Graph -->
+                <div class="control-card card-glowing" id="historyCard">
+                    <h3 class="card-title">THERMAL HISTORY</h3>
+                    <div class="chart-container">
+                        <canvas id="thermalChart" width="410" height="90"></canvas>
+                    </div>
+                </div>
+
+            </section>
+        </main>
+
+        <!-- Status Bar -->
+        <footer class="status-bar" id="statusBar">
+            <span class="status-indicator online" id="statusDot"></span>
+            <span class="status-text" id="lblStatusText">EC Controller: Connected</span>
+            <span class="sys-info" id="lblSysInfo">Lenovo ThinkPad</span>
+        </footer>
+    </div>
+
+    <!-- Application Logic -->
+    <script src="renderer.js"></script>
+</body>
+</html>

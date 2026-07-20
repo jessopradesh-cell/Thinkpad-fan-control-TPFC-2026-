@@ -1,0 +1,42 @@
+{
+  "name": "thinkpad-fan-control",
+  "version": "2.0.0",
+  "description": "Premium ThinkPad Fan Control Dashboard",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron . --no-sandbox --disable-gpu",
+    "pack": "electron-builder --dir",
+    "dist": "electron-builder"
+  },
+  "keywords": [
+    "thinkpad",
+    "fan",
+    "control"
+  ],
+  "author": "Antigravity",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^31.7.7",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "com.thinkpad.fancontrol",
+    "win": {
+      "target": "nsis",
+      "requestedExecutionLevel": "requireAdministrator",
+      "files": [
+        "**/*",
+        "!ec_helper.cs",
+        "!README.md",
+        "!Launch.bat"
+      ]
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
+  }
+}

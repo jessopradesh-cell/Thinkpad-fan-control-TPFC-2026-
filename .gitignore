@@ -1,0 +1,6 @@
+node_modules/
+dist/
+status.json
+ec_helper_v*.exe
+.DS_Store
+*.log
